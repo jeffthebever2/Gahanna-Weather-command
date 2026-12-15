@@ -11,40 +11,40 @@ describe('WeatherAPI', () => {
     };
     global.fetchWithRetry = vi.fn();
   });
-  
+
   describe('Provider Failover', () => {
     it('should try providers in order', async () => {
       const api = await import('../assets/api.js');
-      
+
       // Mock first provider fails
       global.fetchWithRetry.mockRejectedValueOnce(new Error('Timeout'));
       // Second succeeds
       global.fetchWithRetry.mockResolvedValueOnce({
         json: () => Promise.resolve({ /* NWS data */ })
       });
-      
+
       const result = await api.WeatherAPI.fetchWeather(40.0192, -82.8794);
-      
+
       expect(global.fetchWithRetry).toHaveBeenCalledTimes(2);
       expect(result.failoverLevel).toBeGreaterThan(0);
     });
-    
+
     it('should update provider health on failure', async () => {
       const api = await import('../assets/api.js');
-      
+
       global.fetchWithRetry.mockRejectedValue(new Error('Provider down'));
-      
+
       try {
         await api.WeatherAPI.fetchWeather(40.0192, -82.8794);
       } catch (err) {
         // Expected to fail
       }
-      
+
       const health = api.WeatherAPI.getProviderHealth();
       expect(Object.values(health).some(h => h.status === 'Down')).toBe(true);
     });
   });
-  
+
   describe('Data Normalization', () => {
     it('should normalize Open-Meteo data correctly', async () => {
       const api = await import('../assets/api.js');
@@ -71,19 +71,19 @@ describe('WeatherAPI', () => {
           precipitation_probability_max: [80]
         }
       };
-      
+
       global.fetchWithRetry.mockResolvedValue({
         json: () => Promise.resolve(mockData)
       });
-      
+
       const result = await api.WeatherAPI.fetchOpenMeteo(40.0192, -82.8794);
-      
+
       expect(result.current).toHaveProperty('temperature', 32);
       expect(result.current).toHaveProperty('humidity', 75);
       expect(result.hourly).toHaveLength(1);
       expect(result.hourly[0]).toHaveProperty('snowfall', 0.5);
     });
-    
+
     it('should handle missing optional fields', async () => {
       const api = await import('../assets/api.js');
       const mockData = {
@@ -99,18 +99,18 @@ describe('WeatherAPI', () => {
         hourly: { time: [], temperature_2m: [] },
         daily: { time: [], temperature_2m_max: [], temperature_2m_min: [] }
       };
-      
+
       global.fetchWithRetry.mockResolvedValue({
         json: () => Promise.resolve(mockData)
       });
-      
+
       const result = await api.WeatherAPI.fetchOpenMeteo(40.0192, -82.8794);
-      
+
       expect(result.current.pressure).toBeDefined();
       expect(result.hourly).toBeDefined();
     });
   });
-  
+
   describe('Timeout Handling', () => {
     it('should abort requests after timeout', async () => {
       global.fetchWithTimeout = async (url, options, timeout) => {
@@ -118,7 +118,7 @@ describe('WeatherAPI', () => {
           setTimeout(() => reject(new Error('Request timeout')), timeout);
         });
       };
-      
+
       const start = Date.now();
       try {
         await global.fetchWithTimeout('http://example.com', {}, 100);
@@ -135,21 +135,21 @@ describe('WeatherAPI', () => {
 describe('Provider Health Tracking', () => {
   it('should track last check time', async () => {
     const api = await import('../assets/api.js');
-    
+
     api.WeatherAPI.updateProviderHealth('Test', 'OK');
     const health = api.WeatherAPI.getProviderHealth();
-    
+
     expect(health.Test).toBeDefined();
     expect(health.Test.status).toBe('OK');
     expect(health.Test.lastCheck).toBeGreaterThan(0);
   });
-  
+
   it('should store error messages', async () => {
     const api = await import('../assets/api.js');
-    
+
     api.WeatherAPI.updateProviderHealth('Test', 'Down', 'Connection refused');
     const health = api.WeatherAPI.getProviderHealth();
-    
+
     expect(health.Test.lastError).toBe('Connection refused');
   });
 });

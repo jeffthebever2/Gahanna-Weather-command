@@ -8,27 +8,27 @@ window.UI = {
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 3000);
   },
-  
+
   showModal(title, content) {
     const modal = document.getElementById('alert-modal');
     if (!modal) return;
     const body = document.getElementById('alert-modal-body');
     body.innerHTML = `<h2>${title}</h2><div>${content}</div>`;
     modal.classList.remove('hidden');
-    
+
     const close = modal.querySelector('.modal-close');
     close.onclick = () => modal.classList.add('hidden');
     modal.onclick = (e) => {
       if (e.target === modal) modal.classList.add('hidden');
     };
   },
-  
+
   formatDate(date) {
-    return new Date(date).toLocaleDateString('en-US', { 
-      month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' 
+    return new Date(date).toLocaleDateString('en-US', {
+      month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
     });
   },
-  
+
   formatTemp(temp, units = 'F') {
     return `${Math.round(temp)}°${units}`;
   }

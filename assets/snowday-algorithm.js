@@ -24,10 +24,6 @@ function startOfDay(d) {
   return x;
 }
 
-function addMinutes(date, minutes) {
-  return new Date(date.getTime() + minutes * 60000);
-}
-
 export const WEIGHTS = {
   overnightSnow: 0.28,
   commuteSnow: 0.24,

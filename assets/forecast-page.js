@@ -2,21 +2,21 @@
 window.initForecastPage = async function() {
   const container = document.getElementById('forecast-container');
   container.innerHTML = '<div class="loading">Loading forecast...</div>';
-  
+
   try {
     const settings = window.Storage.getSettings();
     const { lat, lon } = settings.location;
-    
+
     const cached = window.Storage.getCache('weather');
     let weatherData;
-    
+
     if (cached && !cached.isStale) {
       weatherData = cached.data;
     } else {
       weatherData = await window.WeatherAPI.fetchWeather(lat, lon);
       window.Storage.setCache('weather', weatherData);
     }
-    
+
     container.innerHTML = `
       <h1>Detailed Forecast</h1>
       
@@ -59,9 +59,9 @@ window.initForecastPage = async function() {
         </div>
       </div>
     `;
-    
+
     createForecastChart(weatherData.hourly);
-    
+
   } catch (err) {
     container.innerHTML = `<div class="card"><div class="alert alert-danger">Error: ${err.message}</div></div>`;
   }
@@ -70,7 +70,7 @@ window.initForecastPage = async function() {
 function createForecastChart(hourly) {
   const ctx = document.getElementById('forecast-chart');
   if (!ctx) return;
-  
+
   const hours = hourly.slice(0, 48);
   new Chart(ctx, {
     type: 'line',
