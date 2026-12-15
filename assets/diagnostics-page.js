@@ -9,7 +9,7 @@ async function runAllTests() {
   const logs = document.getElementById('test-logs');
   results.innerHTML = '';
   logs.innerHTML = 'Starting diagnostics...\n';
-  
+
   const tests = [
     { name: 'localStorage', fn: testLocalStorage },
     { name: 'Open-Meteo API', fn: () => testProvider('Open-Meteo') },
@@ -18,7 +18,7 @@ async function runAllTests() {
     { name: 'Snow Day Algorithm', fn: testSnowDayAlgorithm },
     { name: 'Chart Rendering', fn: testChartRendering }
   ];
-  
+
   for (const test of tests) {
     log(`\nTesting ${test.name}...`);
     try {
@@ -30,7 +30,7 @@ async function runAllTests() {
       log(`✗ ${test.name}: ${err.message}`);
     }
   }
-  
+
   log('\n=== Diagnostics complete ===');
 }
 
@@ -50,18 +50,18 @@ async function testProvider(name) {
   try {
     const settings = window.Storage.getSettings();
     const { lat, lon } = settings.location;
-    
+
     let data;
     if (name === 'Open-Meteo') {
       data = await window.WeatherAPI.fetchOpenMeteo(lat, lon);
     } else if (name === 'NWS') {
       data = await window.WeatherAPI.fetchNWS(lat, lon);
     }
-    
+
     const hasData = data && data.current && data.hourly && data.daily;
-    return { 
-      pass: hasData, 
-      message: hasData ? `Fetched successfully (${data.hourly.length} hours)` : 'No data returned' 
+    return {
+      pass: hasData,
+      message: hasData ? `Fetched successfully (${data.hourly.length} hours)` : 'No data returned'
     };
   } catch (err) {
     if (err.message.includes('CORS') || err.message.includes('NetworkError')) {
@@ -79,11 +79,11 @@ function testSchemaValidation() {
     windSpeed: 10,
     condition: 'Snow'
   };
-  
+
   const result = window.Schema.validate(testData, 'current');
-  return { 
-    pass: result.valid, 
-    message: result.valid ? 'All schemas valid' : result.errors.join(', ') 
+  return {
+    pass: result.valid,
+    message: result.valid ? 'All schemas valid' : result.errors.join(', ')
   };
 }
 
@@ -102,17 +102,17 @@ function testSnowDayAlgorithm() {
       })),
       failoverLevel: 0
     };
-    
+
     const settings = window.Storage.getSettings();
     const prediction = window.SnowDayAlgorithm.calculate(mockWeather, settings);
-    
+
     const valid = prediction.probability >= 0 && prediction.probability <= 100 &&
                   prediction.confidence >= 0 && prediction.confidence <= 100 &&
                   ['Normal', 'Delay possible', 'Closing likely'].includes(prediction.recommendation);
-    
-    return { 
-      pass: valid, 
-      message: valid ? `Output valid (prob: ${prediction.probability}%, conf: ${prediction.confidence}%)` : 'Invalid output' 
+
+    return {
+      pass: valid,
+      message: valid ? `Output valid (prob: ${prediction.probability}%, conf: ${prediction.confidence}%)` : 'Invalid output'
     };
   } catch (err) {
     return { pass: false, message: err.message };

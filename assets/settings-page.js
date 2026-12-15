@@ -2,7 +2,7 @@
 window.initSettingsPage = function() {
   const container = document.getElementById('settings-container');
   const settings = window.Storage.getSettings();
-  
+
   container.innerHTML = `
     <form id="settings-form">
       <div class="card">
@@ -92,7 +92,7 @@ window.initSettingsPage = function() {
       </div>
     </form>
   `;
-  
+
   document.getElementById('settings-form').addEventListener('submit', handleSaveSettings);
 };
 
@@ -100,7 +100,7 @@ function handleSaveSettings(e) {
   e.preventDefault();
   const form = e.target;
   const data = new FormData(form);
-  
+
   const settings = window.Storage.getSettings();
   settings.location.district = data.get('districtName');
   settings.location.lat = parseFloat(data.get('lat'));
@@ -113,7 +113,7 @@ function handleSaveSettings(e) {
   settings.apiKeys.pirateWeather = data.get('pirateKey');
   settings.apiKeys.weatherApi = data.get('weatherApiKey');
   settings.feedUrls = data.get('feeds').split('\n').filter(u => u.trim());
-  
+
   window.Storage.saveSettings(settings);
   window.UI.showToast('Settings saved successfully', 'success');
 }

@@ -83,33 +83,33 @@ function validateField(value, rule, fieldName) {
   if (value === undefined || value === null) return errors;
 
   switch (rule.type) {
-    case TYPE.NUMBER:
-      if (typeof value !== 'number' || Number.isNaN(value)) {
-        errors.push(`${fieldName} must be a number`);
-      }
-      break;
-    case TYPE.STRING:
-      if (typeof value !== 'string') {
-        errors.push(`${fieldName} must be a string`);
-      }
-      break;
-    case TYPE.DATE:
-      if (!isDateLike(value)) {
-        errors.push(`${fieldName} must be a date`);
-      }
-      break;
-    case TYPE.ARRAY:
-      if (!Array.isArray(value)) {
-        errors.push(`${fieldName} must be an array`);
-      }
-      break;
-    case TYPE.OBJECT:
-      if (typeof value !== 'object' || Array.isArray(value)) {
-        errors.push(`${fieldName} must be an object`);
-      }
-      break;
-    default:
-      break;
+  case TYPE.NUMBER:
+    if (typeof value !== 'number' || Number.isNaN(value)) {
+      errors.push(`${fieldName} must be a number`);
+    }
+    break;
+  case TYPE.STRING:
+    if (typeof value !== 'string') {
+      errors.push(`${fieldName} must be a string`);
+    }
+    break;
+  case TYPE.DATE:
+    if (!isDateLike(value)) {
+      errors.push(`${fieldName} must be a date`);
+    }
+    break;
+  case TYPE.ARRAY:
+    if (!Array.isArray(value)) {
+      errors.push(`${fieldName} must be an array`);
+    }
+    break;
+  case TYPE.OBJECT:
+    if (typeof value !== 'object' || Array.isArray(value)) {
+      errors.push(`${fieldName} must be an object`);
+    }
+    break;
+  default:
+    break;
   }
 
   if (typeof value === 'number') {

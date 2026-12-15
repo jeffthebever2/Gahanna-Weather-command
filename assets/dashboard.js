@@ -2,16 +2,15 @@
 window.initDashboard = async function() {
   const container = document.getElementById('dashboard-container');
   container.innerHTML = '<div class="loading">Loading dashboard...</div>';
-  
+
   try {
     const settings = window.Storage.getSettings();
     const { lat, lon } = settings.location;
-    
+
     // Fetch weather data
     let weatherData;
-    let isStale = false;
     const cached = window.Storage.getCache('weather');
-    
+
     if (cached && !cached.isStale) {
       weatherData = cached.data;
     } else {
@@ -21,7 +20,6 @@ window.initDashboard = async function() {
       } catch (err) {
         if (cached) {
           weatherData = cached.data;
-          isStale = true;
           document.getElementById('stale-banner').textContent = `Using cached data from ${cached.age} minutes ago. ${err.message}`;
           document.getElementById('stale-banner').classList.remove('hidden');
         } else {
@@ -29,7 +27,7 @@ window.initDashboard = async function() {
         }
       }
     }
-    
+
     // Fetch alerts
     let alerts = [];
     try {
@@ -37,10 +35,10 @@ window.initDashboard = async function() {
     } catch (err) {
       console.error('Alerts fetch failed:', err);
     }
-    
+
     // Calculate snow day prediction
     const prediction = window.SnowDayAlgorithm.calculate(weatherData, settings);
-    
+
     // Render dashboard
     container.innerHTML = `
       <h1>Dashboard</h1>
@@ -63,9 +61,9 @@ window.initDashboard = async function() {
         ${weatherData.daily.slice(0, 7).map(d => renderDailyCard(d)).join('')}
       </div>
     `;
-    
+
     createHourlyChart(weatherData.hourly);
-    
+
   } catch (err) {
     container.innerHTML = `
       <div class="card">
@@ -131,7 +129,7 @@ function renderAlertsCard(alerts) {
   `;
 }
 
-function renderHourlyChart(hourly) {
+function renderHourlyChart(_hourly) {
   return `
     <div class="chart-container">
       <h2>48-Hour Forecast</h2>
@@ -145,7 +143,7 @@ function renderHourlyChart(hourly) {
 function createHourlyChart(hourly) {
   const ctx = document.getElementById('hourly-chart');
   if (!ctx) return;
-  
+
   const hours = hourly.slice(0, 48);
   new Chart(ctx, {
     type: 'line',

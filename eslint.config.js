@@ -24,6 +24,10 @@ export default [
         JSON: 'readonly',
         Promise: 'readonly',
         Chart: 'readonly',
+        DOMParser: 'readonly',
+        FormData: 'readonly',
+        confirm: 'readonly',
+        navigator: 'readonly',
         // Test globals
         describe: 'readonly',
         it: 'readonly',
@@ -46,6 +50,15 @@ export default [
       'no-multiple-empty-lines': ['error', { max: 2 }],
       'prefer-const': 'error',
       'no-var': 'error'
+    }
+  },
+  {
+    files: ['tests/**/*.js', 'scripts/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        global: 'readonly',
+        process: 'readonly'
+      }
     }
   }
 ];
